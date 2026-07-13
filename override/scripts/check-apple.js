@@ -1,6 +1,13 @@
 /**
  * Apple 区域检测
- * Apple CDN 落地区域检测
+ *
+ * 检测对象：gspe1-ssl.ls.apple.com/pep/gcc 是 Apple 用于 iOS/macOS 系统区域协商
+ * （Setup Assistant 等场景使用的 "GCC, Government/Geo Configurable Country" 接口），
+ * 返回值即当前出口 IP 被 Apple 判定所在的国家/地区二字码。
+ * 它反映的是 Apple 生态整体的地区判定（与 App Store / Apple ID 商店地区强相关），
+ * 而不是 Apple Music 或 Apple TV+ 订阅内容库的实际可用性 —— 两者通常一致，
+ * 但不能保证在所有情况下完全等价。不直接请求 apple.com 首页，因为首页无地区限制、
+ * 访问成功与否无法反映任何区域信息。
  */
 
 function countryCodeToEmoji(code) {

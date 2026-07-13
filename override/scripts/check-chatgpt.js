@@ -2,7 +2,7 @@
  * ChatGPT 访问检测
  * 检测当前节点能否访问 ChatGPT Web 及 iOS 端，并识别落地区域。
  *
- * 检测逻辑：
+ * 检测逻辑（与 Rust check_chatgpt_combined 完全对齐）：
  *   1. 通过 chat.openai.com/cdn-cgi/trace 获取落地国家码
  *   2. Web 端：请求 api.openai.com/compliance/cookie_requirements
  *      - 含 "unsupported_country" → 不可用

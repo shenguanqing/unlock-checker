@@ -2,7 +2,7 @@
  * Gemini 访问检测
  * 检测当前节点能否访问 Gemini，并识别落地区域。
  *
- * 检测逻辑：
+ * 检测逻辑（与 Rust check_gemini 完全对齐）：
  *   1. 请求 gemini.google.com 页面源码
  *   2. 定位标记 ',2,1,200,"' 后提取 3 位大写字母（alpha-3 国家码）
  *   3. 对照封锁列表（CHN RUS BLR CUB IRN PRK SYR HKG MAC）判断可用性

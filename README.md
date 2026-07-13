@@ -1,26 +1,26 @@
 # stash-panels
 
-适用于 [Stash](https://stash.ws) 的流媒体与 AI 服务连通性检测面板脚本集合。
+适用于 [Stash](https://stash.ws/) 的流媒体与 AI 服务连通性检测面板脚本集合。
 
----
+------
 
 ## 面板预览
 
-| 服务 | 检测内容 | 示例输出 |
-|------|---------|---------|
-| Apple | 落地区域 | `🇺🇸US` |
-| Netflix | 已完整解锁 / 仅自制剧 / 不可用 | `已完整解锁，🇭🇰HK` |
-| Disney+ | 已解锁 / 即将登陆 / 不可用 | `已解锁，🇭🇰HK` |
-| Prime Video | 已解锁 / 不可用 | `已解锁，🇯🇵JP` |
-| YouTube | 已解锁 / 不可用 | `已解锁，🇺🇸US` |
-| TikTok | 已解锁 / 不可用 | `已解锁，🇺🇸US` |
-| Bilibili | 港澳台解锁状态 | `已解锁` |
-| Spotify | 已解锁 / 不可用 | `已解锁，🇺🇸US` |
-| ChatGPT | Web / iOS 可用性 + 落地区域 | `Web + iOS 已解锁，🇺🇸US` |
-| Gemini | 已解锁 / 不可用 | `已解锁，🇺🇸US` |
-| Claude | 已解锁 / 不可用 | `已解锁，🇺🇸US` |
+| 服务        | 检测内容                       | 示例输出                 |
+| ----------- | ------------------------------ | ------------------------ |
+| Apple       | 落地区域                       | `🇺🇸US`                   |
+| Netflix     | 已完整解锁 / 仅自制剧 / 不可用 | `已完整解锁，🇭🇰HK`       |
+| Disney+     | 已解锁 / 即将登陆 / 不可用     | `已解锁，🇭🇰HK`           |
+| Prime Video | 已解锁 / 不可用                | `已解锁，🇯🇵JP`           |
+| YouTube     | 已解锁 / 不可用                | `已解锁，🇺🇸US`           |
+| TikTok      | 已解锁 / 不可用                | `已解锁，🇺🇸US`           |
+| Bilibili    | 港澳台解锁状态                 | `已解锁`                 |
+| Spotify     | 已解锁 / 不可用                | `已解锁，🇺🇸US`           |
+| ChatGPT     | Web / iOS 可用性 + 落地区域    | `Web + iOS 已解锁，🇺🇸US` |
+| Gemini      | 已解锁 / 不可用                | `已解锁，🇺🇸US`           |
+| Claude      | 已解锁 / 不可用                | `已解锁，🇺🇸US`           |
 
----
+------
 
 ## 使用方法
 
@@ -30,25 +30,31 @@
 https://raw.githubusercontent.com/shenguanqing/stash-panels/refs/heads/main/override/panel.stoverride
 ```
 
----
+------
 
 ## 脚本说明
 
-| 文件 | 检测端点 |
-|------|---------|
-| `check-apple.js` | Apple CDN 落地区域检测 |
-| `check-netflix.js` | Fast.com CDN 测速首选 + `netflix.com/title/` 状态及重定向区域提取 |
-| `check-disney.js` | Disney+ 主站 + BAMTech GraphQL API |
-| `check-primevideo.js` | `primevideo.com/` 页面 `currentTerritory` 字段解析 |
-| `check-youtube.js` | `youtube.com/premium` 页面解析 |
-| `check-tiktok.js` | `tiktok.com/cdn-cgi/trace` 提取区域 + 主页回退解析 |
-| `check-bilibili.js` | B站 pgc playurl API（港澳台限定番剧检测） |
-| `check-spotify.js` | Spotify `country-selector` API 跳转及内容提取区域 |
-| `check-chatgpt.js` | OpenAI `cdn-cgi/trace` + `cookie_requirements` + iOS 端 |
-| `check-gemini.js` | `gemini.google.com` 页面特征字符串匹配 |
-| `check-claude.js` | `claude.ai/cdn-cgi/trace` 通过 `loc` 提取区域并匹配支持列表 |
+| 文件                  | 检测端点                                                     |
+| --------------------- | ------------------------------------------------------------ |
+| `check-apple.js`      | Apple CDN 落地区域检测                                       |
+| `check-netflix.js`    | Fast.com CDN 测速首选 + `netflix.com/title/` 状态及重定向区域提取 |
+| `check-disney.js`     | BAMTech device → token → graphql 三步认证流程 + 落地页兜底   |
+| `check-primevideo.js` | `primevideo.com/` 页面 `currentTerritory` 字段解析           |
+| `check-youtube.js`    | `youtube.com/premium` 页面解析                               |
+| `check-tiktok.js`     | `tiktok.com/cdn-cgi/trace` 提取区域 + 主页回退解析           |
+| `check-bilibili.js`   | B站 pgc playurl API（港澳台 + 大陆限定番剧检测）             |
+| `check-spotify.js`    | Spotify `country-selector` API 跳转及内容提取区域            |
+| `check-chatgpt.js`    | OpenAI `cdn-cgi/trace` + `cookie_requirements` + iOS 端      |
+| `check-gemini.js`     | `gemini.google.com` 页面特征字符串匹配                       |
+| `check-claude.js`     | `claude.ai/cdn-cgi/trace` 通过 `loc` 提取区域并匹配支持列表  |
 
----
+------
+
+## 参考来源
+
+各检测脚本的判定逻辑（除 `check-apple.js` 外）均对照 [clash-verge-rev](https://github.com/clash-verge-rev/clash-verge-rev) `dev` 分支的 [`media_unlock_checker`](https://github.com/clash-verge-rev/clash-verge-rev/tree/dev/src-tauri/src/cmd/media_unlock_checker) （Rust 实现）等价改写，仅移植检测逻辑本身，未移植其 Tauri 命令注册与并发调度部分。
+
+------
 
 ## 免责声明
 

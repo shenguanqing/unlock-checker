@@ -1,23 +1,28 @@
 /**
  * Disney+ 解锁检测
- * 检测当前节点能否访问 Disney+，并识别可用区域。
+ * 检测当前节点能否访问 Disney+，并识别可用 / 即将登陆区域。
+ * 新版 BAMTech device → token → graphql 三步认证流程，取代旧版 registerDevice 单步调用。
  *
- * 检测逻辑：
- *   1. 请求主页，检查是否返回"不可用"提示
- *   2. 通过 BAMTech GraphQL 获取 countryCode 和 inSupportedLocation
- *      - inSupportedLocation = false → 即将登陆
- *      - inSupportedLocation = true  → 已解锁
+ * 检测逻辑（与 Rust check_disney_plus 完全对齐）：
+ *   1. POST /devices 注册匿名设备，获取 assertion
+ *      - HTTP 403 → 不可用（IP 被封禁）
+ *      - 无法提取 assertion → 连接失败
+ *   2. POST /token 用 assertion 换取 refresh_token
+ *      - 响应含 "forbidden-location" / "403 ERROR" → 不可用（IP 被封禁）
+ *      - 无法提取 refresh_token → 连接失败
+ *   3. POST /graph/v1/device/graphql 执行 refreshToken mutation
+ *   4. GET disneyplus.com 检查落地 URL 是否包含 preview/unavailable（真正内容不可用的信号）
+ *   5. 综合 graphql 响应中的 countryCode / inSupportedLocation 及第 4 步结果判定：
+ *      - countryCode 缺失 → 回退主页 region 字段，仍无则"不可用"
+ *      - region === JP → 恒为已解锁（特例）
+ *      - 第 4 步判定不可用 → 不可用
+ *      - inSupportedLocation === false → 即将登陆
+ *      - inSupportedLocation === true → 已解锁
  */
 
 var $httpClient, $done;
 
-const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
-
-const STATUS_COMING = 2;
-const STATUS_AVAILABLE = 1;
-const STATUS_NOT_AVAILABLE = 0;
-const STATUS_TIMEOUT = -1;
-const STATUS_ERROR = -2;
+const AUTH_HEADER = 'Bearer ZGlzbmV5JmJyb3dzZXImMS4wLjA.Cu56AgSfBTDag5NiRA81oLHkDZfu5L3CKadnefEAY84';
 
 function countryCodeToEmoji(code) {
     if (!code) return '';
@@ -25,94 +30,174 @@ function countryCodeToEmoji(code) {
     return String.fromCodePoint(...[...code].map(c => 127397 + c.charCodeAt(0)));
 }
 
-function timeout(ms = 7000) {
-    return new Promise((_, reject) => setTimeout(() => reject('Timeout'), ms));
+function regionLabel(code) {
+    const upper = code.toUpperCase();
+    return `${countryCodeToEmoji(upper)}${upper}`;
 }
 
-function testHomePage() {
+function post(url, headers, body) {
     return new Promise((resolve, reject) => {
-        $httpClient.get(
-            { url: 'https://www.disneyplus.com/', headers: { 'Accept-Language': 'en', 'User-Agent': UA } },
-            (error, response, data) => {
-                if (error) { reject('Error'); return; }
-                if (response.status !== 200 || data.includes('Sorry, Disney+ is not available in your region.')) {
-                    reject('Not Available'); return;
-                }
-                const match = data.match(/Region: ([A-Za-z]{2})[\s\S]*?CNBL: ([12])/);
-                resolve(match ? { region: match[1], cnbl: match[2] } : { region: '', cnbl: '' });
-            }
-        );
+        $httpClient.post({ url, headers, body }, (error, response, data) => {
+            if (error) { reject(error); return; }
+            resolve({ status: response?.status ?? 0, data: data || '' });
+        });
     });
 }
 
-function getLocationInfo() {
+function get(url, headers) {
     return new Promise((resolve, reject) => {
-        $httpClient.post(
-            {
-                url: 'https://disney.api.edge.bamgrid.com/graph/v1/device/graphql',
-                headers: {
-                    'Accept-Language': 'en',
-                    'Authorization': 'ZGlzbmV5JmJyb3dzZXImMS4wLjA.Cu56AgSfBTDag5NiRA81oLHkDZfu5L3CKadnefEAY84',
-                    'Content-Type': 'application/json',
-                    'User-Agent': UA,
-                },
-                body: JSON.stringify({
-                    query: 'mutation registerDevice($input: RegisterDeviceInput!) { registerDevice(registerDevice: $input) { grant { grantType assertion } } }',
-                    variables: {
-                        input: {
-                            applicationRuntime: 'chrome',
-                            attributes: {
-                                browserName: 'chrome', browserVersion: '124.0.0',
-                                manufacturer: 'apple', model: null,
-                                operatingSystem: 'macintosh', operatingSystemVersion: '10.15.7',
-                                osDeviceIds: [],
-                            },
-                            deviceFamily: 'browser',
-                            deviceLanguage: 'en',
-                            deviceProfile: 'macosx',
-                        },
-                    },
-                }),
-            },
-            (error, response, data) => {
-                if (error) { reject('Error'); return; }
-                if (response.status !== 200) { reject('Not Available'); return; }
-                const parsed = JSON.parse(data);
-                if (parsed?.errors) { reject('Not Available'); return; }
-                const { session: { inSupportedLocation, location: { countryCode } } } = parsed?.extensions?.sdk;
-                resolve({ inSupportedLocation, countryCode });
-            }
-        );
+        $httpClient.get({ url, headers }, (error, response, data) => {
+            if (error) { reject(error); return; }
+            resolve({ status: response?.status ?? 0, data: data || '', finalUrl: response?.url || url });
+        });
     });
 }
 
-async function testDisneyPlus() {
+function toFormBody(obj) {
+    return Object.entries(obj)
+        .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+        .join('&');
+}
+
+function timeout(ms, label) {
+    return new Promise((_, reject) => setTimeout(() => reject(new Error(label || 'Timeout')), ms));
+}
+
+/** 从主页 HTML 中提取 "region":"XX" 字段，作为 graphql 失败时的兜底 */
+async function fetchMainPageRegion() {
     try {
-        const { region } = await Promise.race([testHomePage(), timeout()]);
-        const { countryCode, inSupportedLocation } = await Promise.race([getLocationInfo(), timeout()]);
-        const finalRegion = countryCode ?? region;
-        return {
-            region: finalRegion,
-            status: (inSupportedLocation === false || inSupportedLocation === 'false')
-                ? STATUS_COMING
-                : STATUS_AVAILABLE,
-        };
-    } catch (error) {
-        if (error === 'Not Available') return { region: '', status: STATUS_NOT_AVAILABLE };
-        if (error === 'Timeout') return { region: '', status: STATUS_TIMEOUT };
-        return { region: '', status: STATUS_ERROR };
+        const { data } = await get('https://www.disneyplus.com/', {});
+        const match = data.match(/region"\s*:\s*"([^"]+)/);
+        return match ? match[1] : null;
+    } catch { return null; }
+}
+
+async function disneyRegionFromMainPage() {
+    const region = await fetchMainPageRegion();
+    if (!region) return null;
+    return `已解锁，${regionLabel(region)}（来自主页）`;
+}
+
+async function checkDisneyPlus() {
+    // 1. 注册匿名设备
+    let deviceResp;
+    try {
+        deviceResp = await post(
+            'https://disney.api.edge.bamgrid.com/devices',
+            { authorization: AUTH_HEADER, 'content-type': 'application/json; charset=UTF-8' },
+            JSON.stringify({
+                deviceFamily: 'browser',
+                applicationRuntime: 'chrome',
+                deviceProfile: 'windows',
+                attributes: {},
+            })
+        );
+    } catch {
+        return '连接失败';
     }
+
+    if (deviceResp.status === 403) return '不可用（IP 被封禁）';
+
+    const assertionMatch = deviceResp.data.match(/"assertion"\s*:\s*"([^"]+)/);
+    const assertion = assertionMatch ? assertionMatch[1] : null;
+    if (!assertion) return '连接失败（无法提取 assertion）';
+
+    // 2. 用 assertion 换取 refresh_token
+    let tokenResp;
+    try {
+        tokenResp = await post(
+            'https://disney.api.edge.bamgrid.com/token',
+            { authorization: AUTH_HEADER, 'content-type': 'application/x-www-form-urlencoded' },
+            toFormBody({
+                grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange',
+                latitude: '0',
+                longitude: '0',
+                platform: 'browser',
+                subject_token: assertion,
+                subject_token_type: 'urn:bamtech:params:oauth:token-type:device',
+            })
+        );
+    } catch {
+        return '连接失败';
+    }
+
+    if (tokenResp.data.includes('forbidden-location') || tokenResp.data.includes('403 ERROR')) {
+        return '不可用（IP 被封禁）';
+    }
+
+    let refreshToken = null;
+    try {
+        refreshToken = JSON.parse(tokenResp.data)?.refresh_token ?? null;
+    } catch {
+        const match = tokenResp.data.match(/"refresh_token"\s*:\s*"([^"]+)/);
+        refreshToken = match ? match[1] : null;
+    }
+    if (!refreshToken) return '连接失败（无法提取 refresh token）';
+
+    // 3. 执行 refreshToken graphql mutation
+    const graphqlPayload = JSON.stringify({
+        query: 'mutation refreshToken($input: RefreshTokenInput!) { refreshToken(refreshToken: $input) { activeSession { sessionId } } }',
+        variables: { input: { refreshToken } },
+    });
+
+    let graphqlResp;
+    try {
+        graphqlResp = await post(
+            'https://disney.api.edge.bamgrid.com/graph/v1/device/graphql',
+            { authorization: AUTH_HEADER, 'content-type': 'application/json' },
+            graphqlPayload
+        );
+    } catch {
+        return '连接失败';
+    }
+
+    // 4. 检测预览/不可用落地页
+    let isUnavailable = true;
+    try {
+        const preview = await get('https://disneyplus.com', {});
+        const finalUrl = preview.finalUrl || '';
+        isUnavailable = finalUrl.includes('preview') || finalUrl.includes('unavailable');
+    } catch {
+        isUnavailable = true;
+    }
+
+    const graphqlBody = graphqlResp.data;
+    if (!graphqlBody || graphqlResp.status >= 400) {
+        const fallback = await disneyRegionFromMainPage();
+        if (fallback) return fallback;
+        return '连接失败（GraphQL 错误）';
+    }
+
+    const regionMatch = graphqlBody.match(/"countryCode"\s*:\s*"([^"]+)/);
+    const regionCode = regionMatch ? regionMatch[1] : null;
+    const supportedMatch = graphqlBody.match(/"inSupportedLocation"\s*:\s*(false|true)/);
+    const inSupportedLocation = supportedMatch ? supportedMatch[1] === 'true' : null;
+
+    if (!regionCode) {
+        const fallback = await disneyRegionFromMainPage();
+        if (fallback) return fallback;
+        return '不可用';
+    }
+
+    const region = regionCode.toUpperCase();
+
+    // 特例：日本恒为已解锁
+    if (region === 'JP') return `已解锁，${regionLabel(region)}`;
+
+    if (isUnavailable) return '不可用';
+
+    if (inSupportedLocation === false) return `即将登陆，${regionLabel(region)}`;
+    if (inSupportedLocation === true) return `已解锁，${regionLabel(region)}`;
+    return `连接失败（区域状态未知：${region}）`;
 }
 
 async function parseDisney() {
-    const { region, status } = await testDisneyPlus();
-    const regionLabel = region ? `，${countryCodeToEmoji(region)}${region.toUpperCase()}` : '';
-
-    if (status === STATUS_AVAILABLE) return `已解锁${regionLabel}`;
-    if (status === STATUS_COMING) return `即将登陆${regionLabel}`;
-    if (status === STATUS_NOT_AVAILABLE) return '不可用';
-    if (status === STATUS_TIMEOUT) return '检测超时';
-    return '连接失败';
+    try {
+        return await Promise.race([checkDisneyPlus(), timeout(20000, '检测超时')]);
+    } catch (e) {
+        if (e?.message === '检测超时') return '检测超时';
+        return '连接失败';
+    }
 }
 
 (async () => {

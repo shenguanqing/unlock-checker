@@ -2,7 +2,7 @@
  * Claude 访问检测
  * 检测当前节点能否访问 Claude.ai，并识别落地区域。
  *
- * 检测逻辑：
+ * 检测逻辑（与 Rust check_claude 完全对齐）：
  *   1. 请求 claude.ai/cdn-cgi/trace，提取 loc 字段获取国家码
  *   2. 对照封锁列表（AF BY CN CU HK IR KP MO RU SY）判断可用性
  */

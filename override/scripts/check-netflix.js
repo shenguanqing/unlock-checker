@@ -2,7 +2,7 @@
  * Netflix 解锁检测
  * 检测当前节点能否访问 Netflix，并识别可用区域。
  *
- * 检测逻辑：
+ * 检测逻辑（与 Rust check_netflix 完全对齐）：
  *   1. CDN 快速路径：请求 api.fast.com 端点，有地区信息则直接返回
  *   2. 并发请求两个测试标题（81280792 / 70143836）
  *      - 均 404 → 仅自制剧
@@ -90,8 +90,9 @@ async function parseNetflix() {
     const [s1, s2] = await Promise.all([checkTitle(81280792), checkTitle(70143836)]);
 
     if (s1 === -1 || s2 === -1) return '连接失败';
-    if (s1 === 403 || s2 === 403) return '不可用';
+    // 先判断"仅自制剧"，再判断"不可用"
     if (s1 === 404 && s2 === 404) return '仅自制剧';
+    if (s1 === 403 || s2 === 403) return '不可用';
 
     if (s1 === 200 || s1 === 301 || s2 === 200 || s2 === 301) {
         const regionCode = await getRegionFromRedirect();

@@ -16,7 +16,7 @@ function countryCodeToEmoji(code) {
     return String.fromCodePoint(...[...code].map(c => 127397 + c.charCodeAt(0)));
 }
 
-// 与 Rust extract_region 对齐：取路径第一段 '-' 之前的部分
+// 取路径第一段 '-' 之前的部分作为国家码
 function extractRegionFromUrl(url) {
     try {
         const pathname = new URL(url).pathname;
@@ -28,7 +28,7 @@ function extractRegionFromUrl(url) {
     } catch { return null; }
 }
 
-// 与 Rust extract_region_from_body 对齐：字面量定位
+// 从响应 body 字面量定位提取国家码
 function extractRegionFromBody(body) {
     const marker = '"countryCode":"';
     const idx = body.indexOf(marker);

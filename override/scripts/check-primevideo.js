@@ -33,7 +33,7 @@ async function parsePrimeVideo() {
                 // 1. isServiceRestricted 优先
                 if (data.includes('isServiceRestricted')) { resolve('不可用'); return; }
 
-                // 2. 提取 "currentTerritory"（Rust 版唯一使用的地区字段）
+                // 2. 提取 "currentTerritory"（唯一使用的地区字段）
                 const marker = '"currentTerritory":"';
                 const idx = data.indexOf(marker);
                 if (idx !== -1) {
