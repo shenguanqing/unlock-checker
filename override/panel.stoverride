@@ -73,35 +73,35 @@ tiles:
 
 script-providers:
   check-apple:
-    url: https://raw.githubusercontent.com/shenguanqing/stash-panels/main/override/scripts/check-apple.js
+    url: https://raw.githubusercontent.com/shenguanqing/unlock-checker/main/src/checks/apple.js
     interval: 86400
   check-netflix:
-    url: https://raw.githubusercontent.com/shenguanqing/stash-panels/main/override/scripts/check-netflix.js
+    url: https://raw.githubusercontent.com/shenguanqing/unlock-checker/main/src/checks/netflix.js
     interval: 86400
   check-disneyplus:
-    url: https://raw.githubusercontent.com/shenguanqing/stash-panels/main/override/scripts/check-disneyplus.js
+    url: https://raw.githubusercontent.com/shenguanqing/unlock-checker/main/src/checks/disneyplus.js
     interval: 86400
   check-primevideo:
-    url: https://raw.githubusercontent.com/shenguanqing/stash-panels/main/override/scripts/check-primevideo.js
+    url: https://raw.githubusercontent.com/shenguanqing/unlock-checker/main/src/checks/primevideo.js
     interval: 86400
   check-youtube:
-    url: https://raw.githubusercontent.com/shenguanqing/stash-panels/main/override/scripts/check-youtube.js
+    url: https://raw.githubusercontent.com/shenguanqing/unlock-checker/main/src/checks/youtube.js
     interval: 86400
   check-tiktok:
-    url: https://raw.githubusercontent.com/shenguanqing/stash-panels/main/override/scripts/check-tiktok.js
+    url: https://raw.githubusercontent.com/shenguanqing/unlock-checker/main/src/checks/tiktok.js
     interval: 86400
   check-bilibili:
-    url: https://raw.githubusercontent.com/shenguanqing/stash-panels/main/override/scripts/check-bilibili.js
+    url: https://raw.githubusercontent.com/shenguanqing/unlock-checker/main/src/checks/bilibili.js
     interval: 86400
   check-spotify:
-    url: https://raw.githubusercontent.com/shenguanqing/stash-panels/main/override/scripts/check-spotify.js
+    url: https://raw.githubusercontent.com/shenguanqing/unlock-checker/main/src/checks/spotify.js
     interval: 86400
   check-chatgpt:
-    url: https://raw.githubusercontent.com/shenguanqing/stash-panels/main/override/scripts/check-chatgpt.js
+    url: https://raw.githubusercontent.com/shenguanqing/unlock-checker/main/src/checks/chatgpt.js
     interval: 86400
   check-gemini:
-    url: https://raw.githubusercontent.com/shenguanqing/stash-panels/main/override/scripts/check-gemini.js
+    url: https://raw.githubusercontent.com/shenguanqing/unlock-checker/main/src/checks/gemini.js
     interval: 86400
   check-claude:
-    url: https://raw.githubusercontent.com/shenguanqing/stash-panels/main/override/scripts/check-claude.js
+    url: https://raw.githubusercontent.com/shenguanqing/unlock-checker/main/src/checks/claude.js
     interval: 86400

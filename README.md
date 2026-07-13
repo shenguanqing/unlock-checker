@@ -29,7 +29,7 @@
 复制以下链接，在 Stash 覆写配置中新建远程覆写并粘贴：
 
 ```
-https://raw.githubusercontent.com/shenguanqing/stash-panels/refs/heads/main/override/panel.stoverride
+https://raw.githubusercontent.com/shenguanqing/unlock-checker/refs/heads/main/override/panel.stoverride
 ```
 
 脚本提供器默认每 `86400` 秒（24 小时）更新一次。检测结果异常时，可在 Stash 中手动刷新对应面板。
@@ -51,13 +51,6 @@ node cli/check.js chatgpt
 node cli/check.js all
 ```
 
-也可以继续直接运行 Stash 发布脚本：
-
-```bash
-node override/scripts/check-netflix.js
-node override/scripts/check-disneyplus.js
-```
-
 执行 `npm link` 后，还可以使用全局命令：
 
 ```bash
@@ -68,7 +61,7 @@ unlock-check all
 Node 模式下单次请求默认 20 秒超时，可通过环境变量调整，例如：
 
 ```bash
-CHECK_TIMEOUT_MS=30000 node override/scripts/check-netflix.js
+CHECK_TIMEOUT_MS=30000 node cli/check.js netflix
 ```
 
 ------
@@ -81,12 +74,12 @@ CHECK_TIMEOUT_MS=30000 node override/scripts/check-netflix.js
 │   ├── runtimes/     # Node 等运行环境适配
 │   └── services.js   # 服务 ID、名称与面板元数据
 ├── cli/              # Node.js 统一命令行入口
-├── scripts/          # Stash 发布产物构建脚本
-├── override/         # 自动生成的 Stash 面板与独立脚本
+├── scripts/          # Stash 面板构建脚本
+├── override/         # 自动生成的 Stash 面板配置
 └── test/             # 结构和构建一致性测试
 ```
 
-`src` 是唯一源码目录。`override` 中的文件用于兼容现有 Stash 远程地址，由构建命令自动生成，不应直接修改。
+`src/checks` 是唯一的检测逻辑源码。Stash 面板直接加载这些源码；`override/panel.stoverride` 仅包含自动生成的面板配置，不应直接修改。
 
 修改检测逻辑或服务注册表后运行：
 
@@ -101,25 +94,25 @@ npm test
 
 ## 脚本说明
 
-| 文件                  | 检测方式 | 主要状态 |
-| --------------------- | -------- | -------- |
-| `check-apple.js`      | Apple GCC 地区接口，识别出口 IP 的 Apple 落地区域 | 地区 / 检测失败 |
-| `check-netflix.js`    | Fast.com CDN 地区快速路径 + Netflix 标题页回退检测 | 完整解锁 / 仅自制剧 / 不可用 / 连接失败 |
-| `check-disneyplus.js` | BAMTech device → token → GraphQL 三步认证 + 落地页兜底 | 已解锁 / 即将登陆 / 不可用 / 连接失败 |
-| `check-primevideo.js` | Prime Video 页面 `isServiceRestricted` / `currentTerritory` 字段解析 | 已解锁 / 不可用 / 连接失败 |
-| `check-youtube.js`    | YouTube Premium 页面特征与地区字段解析 | 已解锁 / 不可用 / 连接失败 |
-| `check-tiktok.js`     | TikTok trace 主检测 + 主页回退检测 | 已解锁 / 不可用 / 连接失败 |
-| `check-bilibili.js`   | Bilibili PGC playurl API，并行检测港澳台与大陆限定内容 | 分区已解锁 / 不可用 / 连接失败 |
-| `check-spotify.js`    | Spotify `country-selector` API 跳转及响应内容解析 | 已解锁 / 不可用 / 连接失败 |
-| `check-chatgpt.js`    | OpenAI trace 地区检测 + Web / iOS 独立状态检测 | 已解锁 / 地区不支持 / ISP 不支持 / 已封锁 / 连接失败 |
-| `check-gemini.js`     | Gemini 页面特征匹配 + 完整 ISO-3166 地区转换 | 已解锁 / 不可用 / 连接失败 |
-| `check-claude.js`     | Claude trace 地区提取 + 封锁列表匹配 | 已解锁 / 不可用 / 连接失败 |
+| 文件               | 检测方式 | 主要状态 |
+| ------------------ | -------- | -------- |
+| `apple.js`         | Apple GCC 地区接口，识别出口 IP 的 Apple 落地区域 | 地区 / 检测失败 |
+| `netflix.js`       | Fast.com CDN 地区快速路径 + Netflix 标题页回退检测 | 完整解锁 / 仅自制剧 / 不可用 / 连接失败 |
+| `disneyplus.js`    | BAMTech device → token → GraphQL 三步认证 + 落地页兜底 | 已解锁 / 即将登陆 / 不可用 / 连接失败 |
+| `primevideo.js`    | Prime Video 页面 `isServiceRestricted` / `currentTerritory` 字段解析 | 已解锁 / 不可用 / 连接失败 |
+| `youtube.js`       | YouTube Premium 页面特征与地区字段解析 | 已解锁 / 不可用 / 连接失败 |
+| `tiktok.js`        | TikTok trace 主检测 + 主页回退检测 | 已解锁 / 不可用 / 连接失败 |
+| `bilibili.js`      | Bilibili PGC playurl API，并行检测港澳台与大陆限定内容 | 分区已解锁 / 不可用 / 连接失败 |
+| `spotify.js`       | Spotify `country-selector` API 跳转及响应内容解析 | 已解锁 / 不可用 / 连接失败 |
+| `chatgpt.js`       | OpenAI trace 地区检测 + Web / iOS 独立状态检测 | 已解锁 / 地区不支持 / ISP 不支持 / 已封锁 / 连接失败 |
+| `gemini.js`        | Gemini 页面特征匹配 + 完整 ISO-3166 地区转换 | 已解锁 / 不可用 / 连接失败 |
+| `claude.js`        | Claude trace 地区提取 + 封锁列表匹配 | 已解锁 / 不可用 / 连接失败 |
 
 ------
 
 ## 参考来源
 
-除 `check-apple.js` 外，现有检测脚本均参考 [clash-verge-rev](https://github.com/clash-verge-rev/clash-verge-rev) `dev` 分支 [`media_unlock_checker`](https://github.com/clash-verge-rev/clash-verge-rev/tree/7ca20fc4ede99aa4cc4fb0ff8519b0a2df2d9454/src-tauri/src/cmd/media_unlock_checker) 中对应的 Rust 检测逻辑改写。
+除 `apple.js` 外，现有检测脚本均参考 [clash-verge-rev](https://github.com/clash-verge-rev/clash-verge-rev) `dev` 分支 [`media_unlock_checker`](https://github.com/clash-verge-rev/clash-verge-rev/tree/7ca20fc4ede99aa4cc4fb0ff8519b0a2df2d9454/src-tauri/src/cmd/media_unlock_checker) 中对应的 Rust 检测逻辑改写。
 
 ------
 

@@ -15,7 +15,7 @@
     "node": ">=18"
   },
   "config": {
-    "rawBaseUrl": "https://raw.githubusercontent.com/shenguanqing/stash-panels/main"
+    "rawBaseUrl": "https://raw.githubusercontent.com/shenguanqing/unlock-checker/main"
   },
   "license": "UNLICENSED"
 }
