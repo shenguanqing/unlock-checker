@@ -4,7 +4,8 @@
  *
  * 检测逻辑（与 Rust check_netflix 完全对齐）：
  *   1. CDN 快速路径：请求 api.fast.com 端点，有地区信息则直接返回
- *   2. 并发请求两个测试标题（81280792 / 70143836）
+ *      - 只有 CDN 返回有效地区时才直接返回，403/解析失败均继续标题检测
+ *   2. 依次请求两个测试标题（81280792 / 70143836）
  *      - 均 404 → 仅自制剧
  *      - 任一 403 → 不可用
  *      - 200/301 → 完全解锁，通过标题 80018499 的重定向头提取地区
@@ -35,11 +36,9 @@ function get(url, options) {
 // CDN 快速路径
 async function checkCDN() {
     try {
-        const { response, data } = await get(
+        const { data } = await get(
             'https://api.fast.com/netflix/speedtest/v2?https=true&token=YXNkZmFzZGxmbnNkYWZoYXNkZmhrYWxm&urlCount=5'
         );
-        if (response.status === 403) return { status: 'banned' };
-
         let json;
         try { json = JSON.parse(data); } catch { return null; }
 
@@ -62,42 +61,42 @@ function checkTitle(filmId) {
     });
 }
 
-// 通过重定向头提取地区
+// 通过重定向头提取地区，请求成功但无 Location 时回退 US。
 async function getRegionFromRedirect() {
     try {
-        // Stash 会跟随重定向，通过 x-originating-url 或最终 URL 提取地区
         const { response } = await get('https://www.netflix.com/title/80018499');
-        const originUrl = response.headers?.['x-originating-url'] || response.url || '';
-        const parts = originUrl.split('/');
+        const location = response.headers?.location || response.headers?.Location || '';
+        const parts = location.split('/');
         if (parts.length >= 4) {
             const code = (parts[3].split('-')[0] || 'us').toLowerCase();
-            return code;
+            return { region: code };
         }
-        return 'us';
-    } catch { return 'us'; }
+        return { region: 'us' };
+    } catch { return { failed: true }; }
 }
 
 async function parseNetflix() {
     // 1. CDN 快速路径
     const cdn = await checkCDN();
-    if (cdn?.status === 'banned') return '不可用';
     if (cdn?.status === 'ok') {
         const emoji = countryCodeToEmoji(cdn.region);
         return `已完整解锁，${emoji}${cdn.region}`;
     }
 
-    // 2. 并发请求两个标题
-    const [s1, s2] = await Promise.all([checkTitle(81280792), checkTitle(70143836)]);
-
-    if (s1 === -1 || s2 === -1) return '连接失败';
+    // 2. 依次请求，任一请求失败即结束
+    const s1 = await checkTitle(81280792);
+    if (s1 === -1) return '连接失败';
+    const s2 = await checkTitle(70143836);
+    if (s2 === -1) return '连接失败';
     // 先判断"仅自制剧"，再判断"不可用"
     if (s1 === 404 && s2 === 404) return '仅自制剧';
     if (s1 === 403 || s2 === 403) return '不可用';
 
     if (s1 === 200 || s1 === 301 || s2 === 200 || s2 === 301) {
-        const regionCode = await getRegionFromRedirect();
-        const emoji = countryCodeToEmoji(regionCode);
-        return `已完整解锁，${emoji}${regionCode.toUpperCase()}`;
+        const redirect = await getRegionFromRedirect();
+        if (redirect.failed) return '已完整解锁（无法获取地区）';
+        const emoji = countryCodeToEmoji(redirect.region);
+        return `已完整解锁，${emoji}${redirect.region.toUpperCase()}`;
     }
 
     return '连接失败';

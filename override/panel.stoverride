@@ -1,7 +1,7 @@
 name: 🌐 连通性检测面板
 desc: 流媒体解锁 / AI 服务
 icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png
-category: Custom
+category: BLNF
 
 tiles:
   - name: check-apple
@@ -41,7 +41,7 @@ tiles:
     collapsed: true
 
   - name: check-bilibili
-    title: Bilibili 港澳台
+    title: Bilibili 区域检测
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili_3.png
     backgroundColor: '#fb7299'
     collapsed: true

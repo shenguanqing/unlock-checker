@@ -28,8 +28,6 @@ async function parsePrimeVideo() {
             },
             (error, response, data) => {
                 if (error || !data) { resolve('连接失败'); return; }
-                if (response.status === 403) { resolve('不可用'); return; }
-
                 // 1. isServiceRestricted 优先
                 if (data.includes('isServiceRestricted')) { resolve('不可用'); return; }
 

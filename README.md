@@ -6,19 +6,19 @@
 
 ## 面板预览
 
-| 服务        | 检测内容                       | 示例输出                 |
-| ----------- | ------------------------------ | ------------------------ |
-| Apple       | 落地区域                       | `🇺🇸US`                   |
-| Netflix     | 已完整解锁 / 仅自制剧 / 不可用 | `已完整解锁，🇭🇰HK`       |
-| Disney+     | 已解锁 / 即将登陆 / 不可用     | `已解锁，🇭🇰HK`           |
-| Prime Video | 已解锁 / 不可用                | `已解锁，🇯🇵JP`           |
-| YouTube     | 已解锁 / 不可用                | `已解锁，🇺🇸US`           |
-| TikTok      | 已解锁 / 不可用                | `已解锁，🇺🇸US`           |
-| Bilibili    | 港澳台解锁状态                 | `已解锁`                 |
-| Spotify     | 已解锁 / 不可用                | `已解锁，🇺🇸US`           |
-| ChatGPT     | Web / iOS 可用性 + 落地区域    | `Web + iOS 已解锁，🇺🇸US` |
-| Gemini      | 已解锁 / 不可用                | `已解锁，🇺🇸US`           |
-| Claude      | 已解锁 / 不可用                | `已解锁，🇺🇸US`           |
+| 服务            | 检测内容                       | 示例输出                         |
+| ----------------- | ------------------------------ | -------------------------------- |
+| Apple             | Apple 落地区域                 | `🇺🇸US`                           |
+| Netflix           | 完整解锁 / 仅自制剧 / 不可用   | `已完整解锁，🇭🇰HK`               |
+| Disney+           | 已解锁 / 即将登陆 / 不可用     | `已解锁，🇭🇰HK`                   |
+| Prime Video       | 已解锁 / 不可用                | `已解锁，🇯🇵JP`                   |
+| YouTube Premium   | Premium 可用性与落地区域        | `已解锁，🇺🇸US`                   |
+| TikTok            | 已解锁 / 不可用                | `已解锁，🇺🇸US`                   |
+| Bilibili          | 港澳台 / 大陆限定内容可用性     | `港澳台 已解锁 · 大陆 已解锁`     |
+| Spotify           | 已解锁 / 不可用                | `已解锁，🇺🇸US`                   |
+| ChatGPT           | Web / iOS 独立可用性 + 落地区域 | `Web + iOS 已解锁，🇺🇸US`         |
+| Gemini            | 已解锁 / 不可用                | `已解锁，🇺🇸USA`                  |
+| Claude            | 已解锁 / 不可用                | `已解锁，🇺🇸US`                   |
 
 ------
 
@@ -30,29 +30,33 @@
 https://raw.githubusercontent.com/shenguanqing/stash-panels/refs/heads/main/override/panel.stoverride
 ```
 
+脚本提供器默认每 `86400` 秒（24 小时）更新一次。检测结果异常时，可在 Stash 中手动刷新对应面板。
+
+`连接失败` 表示请求失败、响应无法读取或返回内容无法识别，不一定代表对应服务明确不可用。
+
 ------
 
 ## 脚本说明
 
-| 文件                  | 检测端点                                                     |
-| --------------------- | ------------------------------------------------------------ |
-| `check-apple.js`      | Apple CDN 落地区域检测                                       |
-| `check-netflix.js`    | Fast.com CDN 测速首选 + `netflix.com/title/` 状态及重定向区域提取 |
-| `check-disney.js`     | BAMTech device → token → graphql 三步认证流程 + 落地页兜底   |
-| `check-primevideo.js` | `primevideo.com/` 页面 `currentTerritory` 字段解析           |
-| `check-youtube.js`    | `youtube.com/premium` 页面解析                               |
-| `check-tiktok.js`     | `tiktok.com/cdn-cgi/trace` 提取区域 + 主页回退解析           |
-| `check-bilibili.js`   | B站 pgc playurl API（港澳台 + 大陆限定番剧检测）             |
-| `check-spotify.js`    | Spotify `country-selector` API 跳转及内容提取区域            |
-| `check-chatgpt.js`    | OpenAI `cdn-cgi/trace` + `cookie_requirements` + iOS 端      |
-| `check-gemini.js`     | `gemini.google.com` 页面特征字符串匹配                       |
-| `check-claude.js`     | `claude.ai/cdn-cgi/trace` 通过 `loc` 提取区域并匹配支持列表  |
+| 文件                  | 检测方式 | 主要状态 |
+| --------------------- | -------- | -------- |
+| `check-apple.js`      | Apple GCC 地区接口，识别出口 IP 的 Apple 落地区域 | 地区 / 检测失败 |
+| `check-netflix.js`    | Fast.com CDN 地区快速路径 + Netflix 标题页回退检测 | 完整解锁 / 仅自制剧 / 不可用 / 连接失败 |
+| `check-disney.js`     | BAMTech device → token → GraphQL 三步认证 + 落地页兜底 | 已解锁 / 即将登陆 / 不可用 / 连接失败 |
+| `check-primevideo.js` | Prime Video 页面 `isServiceRestricted` / `currentTerritory` 字段解析 | 已解锁 / 不可用 / 连接失败 |
+| `check-youtube.js`    | YouTube Premium 页面特征与地区字段解析 | 已解锁 / 不可用 / 连接失败 |
+| `check-tiktok.js`     | TikTok trace 主检测 + 主页回退检测 | 已解锁 / 不可用 / 连接失败 |
+| `check-bilibili.js`   | Bilibili PGC playurl API，并行检测港澳台与大陆限定内容 | 分区已解锁 / 不可用 / 连接失败 |
+| `check-spotify.js`    | Spotify `country-selector` API 跳转及响应内容解析 | 已解锁 / 不可用 / 连接失败 |
+| `check-chatgpt.js`    | OpenAI trace 地区检测 + Web / iOS 独立状态检测 | 已解锁 / 地区不支持 / ISP 不支持 / 已封锁 / 连接失败 |
+| `check-gemini.js`     | Gemini 页面特征匹配 + 完整 ISO-3166 地区转换 | 已解锁 / 不可用 / 连接失败 |
+| `check-claude.js`     | Claude trace 地区提取 + 封锁列表匹配 | 已解锁 / 不可用 / 连接失败 |
 
 ------
 
 ## 参考来源
 
-各检测脚本的判定逻辑（除 `check-apple.js` 外）均对照 [clash-verge-rev](https://github.com/clash-verge-rev/clash-verge-rev) `dev` 分支的 [`media_unlock_checker`](https://github.com/clash-verge-rev/clash-verge-rev/tree/dev/src-tauri/src/cmd/media_unlock_checker) （Rust 实现）等价改写，仅移植检测逻辑本身，未移植其 Tauri 命令注册与并发调度部分。
+除 `check-apple.js` 外，现有检测脚本均参考 [clash-verge-rev](https://github.com/clash-verge-rev/clash-verge-rev) `dev` 分支 [`media_unlock_checker`](https://github.com/clash-verge-rev/clash-verge-rev/tree/7ca20fc4ede99aa4cc4fb0ff8519b0a2df2d9454/src-tauri/src/cmd/media_unlock_checker) 中对应的 Rust 检测逻辑改写。
 
 ------
 
