@@ -1,3 +1,5 @@
+// 此文件由 npm run build 生成，请勿直接修改。
+
 /**
  * Prime Video 解锁检测
  * 检测当前节点能否访问 Amazon Prime Video，并识别可用区域。
@@ -9,6 +11,10 @@
  */
 
 var $httpClient, $done;
+
+if (typeof module !== 'undefined' && module.exports) {
+    ({ $httpClient, $done } = require('./node-runtime').createRuntime());
+}
 
 function countryCodeToEmoji(code) {
     if (!code) return '';

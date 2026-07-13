@@ -1,3 +1,5 @@
+// 此文件由 npm run build 生成，请勿直接修改。
+
 /**
  * Gemini 访问检测
  * 检测当前节点能否访问 Gemini，并识别落地区域。
@@ -10,6 +12,10 @@
  */
 
 var $httpClient, $done;
+
+if (typeof module !== 'undefined' && module.exports) {
+    ({ $httpClient, $done } = require('./node-runtime').createRuntime());
+}
 
 const BLOCKED_CODES = new Set(['CHN', 'RUS', 'BLR', 'CUB', 'IRN', 'PRK', 'SYR', 'HKG', 'MAC']);
 const REGION_MARKER = ',2,1,200,"';

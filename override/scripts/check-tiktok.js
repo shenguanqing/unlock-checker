@@ -1,3 +1,5 @@
+// 此文件由 npm run build 生成，请勿直接修改。
+
 /**
  * TikTok 解锁检测
  * 检测当前节点能否访问 TikTok，并识别可用区域。
@@ -10,6 +12,10 @@
  */
 
 var $httpClient, $done;
+
+if (typeof module !== 'undefined' && module.exports) {
+    ({ $httpClient, $done } = require('./node-runtime').createRuntime());
+}
 
 const REGION_RE = /"region"\s*:\s*"([a-zA-Z-]+)"/;
 

@@ -1,3 +1,5 @@
+// 此文件由 npm run build 生成，请勿直接修改。
+
 /**
  * ChatGPT 访问检测
  * 检测当前节点能否访问 ChatGPT Web 及 iOS 端，并识别落地区域。
@@ -14,6 +16,10 @@
  */
 
 var $httpClient, $done;
+
+if (typeof module !== 'undefined' && module.exports) {
+    ({ $httpClient, $done } = require('./node-runtime').createRuntime());
+}
 
 function countryCodeToEmoji(code) {
     if (!code) return '';

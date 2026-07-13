@@ -1,3 +1,5 @@
+// 此文件由 npm run build 生成，请勿直接修改。
+
 /**
  * Claude 访问检测
  * 检测当前节点能否访问 Claude.ai，并识别落地区域。
@@ -8,6 +10,10 @@
  */
 
 var $httpClient, $done;
+
+if (typeof module !== 'undefined' && module.exports) {
+    ({ $httpClient, $done } = require('./node-runtime').createRuntime());
+}
 
 const BLOCKED_CODES = new Set(['AF', 'BY', 'CN', 'CU', 'HK', 'IR', 'KP', 'MO', 'RU', 'SY']);
 

@@ -1,6 +1,6 @@
-# stash-panels
+# Unlock Checker
 
-适用于 [Stash](https://stash.ws/) 的流媒体与 AI 服务连通性检测面板脚本集合。
+流媒体与 AI 服务区域可用性检测工具，同时支持 Node.js 命令行与 [Stash](https://stash.ws/) 面板。
 
 ------
 
@@ -24,6 +24,8 @@
 
 ## 使用方法
 
+### Stash 面板
+
 复制以下链接，在 Stash 覆写配置中新建远程覆写并粘贴：
 
 ```
@@ -34,6 +36,67 @@ https://raw.githubusercontent.com/shenguanqing/stash-panels/refs/heads/main/over
 
 `连接失败` 表示请求失败、响应无法读取或返回内容无法识别，不一定代表对应服务明确不可用。
 
+### Node.js 命令行检测
+
+需要 Node.js 18 或更高版本，无需安装第三方依赖。通过统一 CLI 运行单项检测：
+
+```bash
+node cli/check.js netflix
+node cli/check.js chatgpt
+```
+
+一次检测全部服务：
+
+```bash
+node cli/check.js all
+```
+
+也可以继续直接运行 Stash 发布脚本：
+
+```bash
+node override/scripts/check-netflix.js
+node override/scripts/check-disneyplus.js
+```
+
+执行 `npm link` 后，还可以使用全局命令：
+
+```bash
+unlock-check netflix
+unlock-check all
+```
+
+Node 模式下单次请求默认 20 秒超时，可通过环境变量调整，例如：
+
+```bash
+CHECK_TIMEOUT_MS=30000 node override/scripts/check-netflix.js
+```
+
+------
+
+## 项目结构
+
+```text
+├── src/
+│   ├── checks/       # 唯一的检测逻辑源码
+│   ├── runtimes/     # Node 等运行环境适配
+│   └── services.js   # 服务 ID、名称与面板元数据
+├── cli/              # Node.js 统一命令行入口
+├── scripts/          # Stash 发布产物构建脚本
+├── override/         # 自动生成的 Stash 面板与独立脚本
+└── test/             # 结构和构建一致性测试
+```
+
+`src` 是唯一源码目录。`override` 中的文件用于兼容现有 Stash 远程地址，由构建命令自动生成，不应直接修改。
+
+修改检测逻辑或服务注册表后运行：
+
+```bash
+npm run build
+npm test
+```
+
+仓库未来改名时，只需修改 `package.json` 中的 `config.rawBaseUrl` 并重新构建，即可更新全部脚本提供器 URL。
+
 ------
 
 ## 脚本说明
@@ -42,7 +105,7 @@ https://raw.githubusercontent.com/shenguanqing/stash-panels/refs/heads/main/over
 | --------------------- | -------- | -------- |
 | `check-apple.js`      | Apple GCC 地区接口，识别出口 IP 的 Apple 落地区域 | 地区 / 检测失败 |
 | `check-netflix.js`    | Fast.com CDN 地区快速路径 + Netflix 标题页回退检测 | 完整解锁 / 仅自制剧 / 不可用 / 连接失败 |
-| `check-disney.js`     | BAMTech device → token → GraphQL 三步认证 + 落地页兜底 | 已解锁 / 即将登陆 / 不可用 / 连接失败 |
+| `check-disneyplus.js` | BAMTech device → token → GraphQL 三步认证 + 落地页兜底 | 已解锁 / 即将登陆 / 不可用 / 连接失败 |
 | `check-primevideo.js` | Prime Video 页面 `isServiceRestricted` / `currentTerritory` 字段解析 | 已解锁 / 不可用 / 连接失败 |
 | `check-youtube.js`    | YouTube Premium 页面特征与地区字段解析 | 已解锁 / 不可用 / 连接失败 |
 | `check-tiktok.js`     | TikTok trace 主检测 + 主页回退检测 | 已解锁 / 不可用 / 连接失败 |

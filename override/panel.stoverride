@@ -1,3 +1,4 @@
+# 此文件由 npm run build 生成，请勿直接修改。
 name: 🌐 连通性检测面板
 desc: 流媒体解锁 / AI 服务
 icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png
@@ -16,7 +17,7 @@ tiles:
     backgroundColor: '#e50914'
     collapsed: true
 
-  - name: check-disney
+  - name: check-disneyplus
     title: Disney+
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Disney+.png
     backgroundColor: '#0c1c4d'
@@ -77,8 +78,8 @@ script-providers:
   check-netflix:
     url: https://raw.githubusercontent.com/shenguanqing/stash-panels/main/override/scripts/check-netflix.js
     interval: 86400
-  check-disney:
-    url: https://raw.githubusercontent.com/shenguanqing/stash-panels/main/override/scripts/check-disney.js
+  check-disneyplus:
+    url: https://raw.githubusercontent.com/shenguanqing/stash-panels/main/override/scripts/check-disneyplus.js
     interval: 86400
   check-primevideo:
     url: https://raw.githubusercontent.com/shenguanqing/stash-panels/main/override/scripts/check-primevideo.js

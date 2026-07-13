@@ -1,3 +1,5 @@
+// 此文件由 npm run build 生成，请勿直接修改。
+
 /**
  * 哔哩哔哩解锁检测
  * 检测当前节点能否访问哔哩哔哩港澳台及大陆限定内容。
@@ -10,6 +12,10 @@
  */
 
 var $httpClient, $done;
+
+if (typeof module !== 'undefined' && module.exports) {
+    ({ $httpClient, $done } = require('./node-runtime').createRuntime());
+}
 
 function fetchJson(url) {
     return new Promise((resolve) => {

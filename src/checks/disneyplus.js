@@ -22,6 +22,10 @@
 
 var $httpClient, $done;
 
+if (typeof module !== 'undefined' && module.exports) {
+    ({ $httpClient, $done } = require('../runtimes/node').createRuntime());
+}
+
 const AUTH_HEADER = 'Bearer ZGlzbmV5JmJyb3dzZXImMS4wLjA.Cu56AgSfBTDag5NiRA81oLHkDZfu5L3CKadnefEAY84';
 
 function countryCodeToEmoji(code) {
@@ -60,7 +64,10 @@ function toFormBody(obj) {
 }
 
 function timeout(ms, label) {
-    return new Promise((_, reject) => setTimeout(() => reject(new Error(label || 'Timeout')), ms));
+    return new Promise((_, reject) => {
+        const timer = setTimeout(() => reject(new Error(label || 'Timeout')), ms);
+        timer?.unref?.();
+    });
 }
 
 /** 从主页 HTML 中提取 "region":"XX" 字段，作为 graphql 失败时的兜底 */

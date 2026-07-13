@@ -1,0 +1,21 @@
+{
+  "name": "unlock-checker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "流媒体与 AI 服务区域可用性检测工具，支持 Node.js 和 Stash。",
+  "bin": {
+    "unlock-check": "./cli/check.js"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "check": "node cli/check.js",
+    "test": "npm run build && node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "config": {
+    "rawBaseUrl": "https://raw.githubusercontent.com/shenguanqing/stash-panels/main"
+  },
+  "license": "UNLICENSED"
+}

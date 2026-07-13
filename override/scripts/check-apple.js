@@ -1,3 +1,5 @@
+// 此文件由 npm run build 生成，请勿直接修改。
+
 /**
  * Apple 区域检测
  *
@@ -9,6 +11,12 @@
  * 但不能保证在所有情况下完全等价。不直接请求 apple.com 首页，因为首页无地区限制、
  * 访问成功与否无法反映任何区域信息。
  */
+
+var $httpClient, $done;
+
+if (typeof module !== 'undefined' && module.exports) {
+    ({ $httpClient, $done } = require('./node-runtime').createRuntime());
+}
 
 function countryCodeToEmoji(code) {
     if (!code) return '';
