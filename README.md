@@ -1,6 +1,6 @@
 # Unlock Checker
 
-流媒体与 AI 服务区域可用性检测工具，支持 [Stash](https://stash.ws/) 面板和 Node.js 命令行。
+流媒体与 AI 服务区域可用性检测工具，支持 Node.js 命令行和 [Stash](https://stash.ws/) 面板。
 
 ## 支持的服务
 
@@ -19,18 +19,6 @@
 | Claude | 已解锁 / 不可用 | `已解锁，🇺🇸US` |
 
 ## 使用
-
-### Stash 面板
-
-在 Stash 覆写配置中新建远程覆写，并粘贴以下地址：
-
-```text
-https://raw.githubusercontent.com/shenguanqing/unlock-checker/refs/heads/main/override/panel.stoverride
-```
-
-脚本提供器默认每 `86400` 秒（24 小时）更新一次。检测结果异常时，可以在 Stash 中手动刷新对应面板。
-
-`连接失败` 表示请求失败、响应无法读取或返回内容无法识别，不一定代表对应服务明确不可用。
 
 ### Node.js 命令行
 
@@ -61,6 +49,18 @@ Node.js 模式下单次请求默认 20 秒超时，可以通过环境变量调�
 ```bash
 CHECK_TIMEOUT_MS=30000 node cli/check.js netflix
 ```
+
+### Stash 面板
+
+在 Stash 覆写配置中新建远程覆写，并粘贴以下地址：
+
+```text
+https://raw.githubusercontent.com/shenguanqing/unlock-checker/refs/heads/main/override/panel.stoverride
+```
+
+脚本提供器默认每 `86400` 秒（24 小时）更新一次。检测结果异常时，可以在 Stash 中手动刷新对应面板。
+
+`连接失败` 表示请求失败、响应无法读取或返回内容无法识别，不一定代表对应服务明确不可用。
 
 ## 项目结构
 
