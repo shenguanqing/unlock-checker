@@ -17,5 +17,5 @@
   "config": {
     "rawBaseUrl": "https://raw.githubusercontent.com/shenguanqing/unlock-checker/main"
   },
-  "license": "UNLICENSED"
+  "license": "GPL-3.0-only"
 }
