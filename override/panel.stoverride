@@ -7,61 +7,61 @@ category: BLNF
 tiles:
   - name: check-apple
     title: Apple 区域
-    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple_1.png
+    icon: https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/apple.png
     backgroundColor: '#1d1d1f'
     collapsed: true
 
   - name: check-netflix
     title: Netflix
-    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Netflix.png
+    icon: https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/netflix.png
     backgroundColor: '#e50914'
     collapsed: true
 
   - name: check-disneyplus
     title: Disney+
-    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Disney+.png
+    icon: https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/disneyplus.png
     backgroundColor: '#0c1c4d'
     collapsed: true
 
   - name: check-primevideo
     title: Prime Video
-    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Prime_Video.png
+    icon: https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/primevideo.png
     backgroundColor: '#00a8e0'
     collapsed: true
 
   - name: check-youtube
     title: YouTube
-    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png
+    icon: https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/youtube.png
     backgroundColor: '#ff0000'
     collapsed: true
 
   - name: check-tiktok
     title: TikTok
-    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png
+    icon: https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/tiktok.png
     backgroundColor: '#010101'
     collapsed: true
 
   - name: check-bilibili
     title: Bilibili 区域检测
-    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili_3.png
+    icon: https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/bilibili.png
     backgroundColor: '#fb7299'
     collapsed: true
 
   - name: check-spotify
     title: Spotify
-    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Spotify.png
+    icon: https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/spotify.png
     backgroundColor: '#1db954'
     collapsed: true
 
   - name: check-chatgpt
     title: ChatGPT
-    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ChatGPT.png
+    icon: https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/openai.png
     backgroundColor: '#10a37f'
     collapsed: true
 
   - name: check-gemini
     title: Gemini
-    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png
+    icon: https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/google.png
     backgroundColor: '#1a73e8'
     collapsed: true
 
@@ -69,6 +69,12 @@ tiles:
     title: Claude
     icon: https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/anthropic.png
     backgroundColor: '#cc9b7a'
+    collapsed: true
+
+  - name: check-muse
+    title: Muse AI
+    icon: https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/meta.png
+    backgroundColor: '#add7fc'
     collapsed: true
 
 script-providers:
@@ -104,4 +110,7 @@ script-providers:
     interval: 86400
   check-claude:
     url: https://raw.githubusercontent.com/shenguanqing/unlock-checker/main/src/checks/claude.js
+    interval: 86400
+  check-muse:
+    url: https://raw.githubusercontent.com/shenguanqing/unlock-checker/main/src/checks/muse.js
     interval: 86400

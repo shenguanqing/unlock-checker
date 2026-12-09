@@ -4,7 +4,8 @@
   "private": true,
   "description": "流媒体与 AI 服务区域可用性检测工具，支持 Node.js 和 Stash。",
   "bin": {
-    "unlock-check": "./cli/check.js"
+    "unlock-check": "./cli/check.js",
+    "ucheck": "./cli/check.js"
   },
   "scripts": {
     "build": "node scripts/build.js",

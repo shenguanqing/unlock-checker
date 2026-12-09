@@ -11,6 +11,8 @@ const aliases = new Map([
     ['disney', 'disneyplus'],
     ['prime', 'primevideo'],
     ['youtube-premium', 'youtube'],
+    ['ytb', 'youtube'],
+    ['muse-ai', 'muse'],
 ]);
 
 function displayWidth(text) {
@@ -43,6 +45,7 @@ function findService(input) {
 
 function printUsage() {
     console.log(`用法：
+  ucheck <service|all>
   unlock-check <service|all>
   node cli/check.js <service|all>
 

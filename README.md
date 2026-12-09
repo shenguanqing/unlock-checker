@@ -17,6 +17,7 @@
 | ChatGPT | Web / iOS 独立可用性与落地区域 | `Web + iOS 已解锁，🇺🇸US` |
 | Gemini | 已解锁 / 不可用 | `已解锁，🇺🇸USA` |
 | Claude | 已解锁 / 不可用 | `已解锁，🇺🇸US` |
+| Muse AI | 已解锁 / 需人机验证 / 不可用 | `已解锁，🇺🇸US` |
 
 ## 使用
 
@@ -37,11 +38,11 @@ node cli/check.js chatgpt
 node cli/check.js all
 ```
 
-执行 `npm link` 后，也可以使用全局命令：
+执行 `npm link` 后，也可以使用全局命令 `ucheck` 或 `unlock-check`：
 
 ```bash
-unlock-check netflix
-unlock-check all
+ucheck netflix
+ucheck all
 ```
 
 Node.js 模式下单次请求默认 20 秒超时，可以通过环境变量调整：
@@ -104,10 +105,11 @@ npm test
 | `chatgpt.js` | OpenAI trace 地区检测 + Web / iOS 独立状态检测 | 已解锁 / 地区不支持 / ISP 不支持 / 已封锁 / 连接失败 |
 | `gemini.js` | Gemini 页面特征匹配 + 完整 ISO-3166 地区转换 | 已解锁 / 不可用 / 连接失败 |
 | `claude.js` | Claude trace 地区提取 + 封锁列表匹配 | 已解锁 / 不可用 / 连接失败 |
+| `muse.js` | `muse.ai` 反爬网关与状态码检测 + Cloudflare trace 地区提取 | 已解锁 / 需人机验证 / 不可用 / 连接失败 |
 
 ## 参考来源
 
-除 `apple.js` 外，现有检测脚本均根据 [clash-verge-rev](https://github.com/clash-verge-rev/clash-verge-rev) `dev` 分支中的 [`media_unlock_checker`](https://github.com/clash-verge-rev/clash-verge-rev/tree/7ca20fc4ede99aa4cc4fb0ff8519b0a2df2d9454/src-tauri/src/cmd/media_unlock_checker) Rust 检测逻辑改写。原项目采用 GPL-3.0 许可证。
+除 `apple.js` 外，现有检测脚本均根据 [clash-verge-rev](https://github.com/clash-verge-rev/clash-verge-rev) `dev` 分支中的 [`clash-verge-media-unlock`](https://github.com/clash-verge-rev/clash-verge-rev/tree/dev/crates/clash-verge-media-unlock/src) Rust 检测逻辑改写。原项目采用 GPL-3.0 许可证。
 
 ## 许可证
 
