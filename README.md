@@ -85,8 +85,11 @@ https://raw.githubusercontent.com/shenguanqing/unlock-checker/refs/heads/main/ov
 
 ```bash
 npm run build
+npm run preview
 npm test
 ```
+
+执行 `npm run preview` 会在根目录生成 `preview.html`，可在浏览器中直接预览 Stash 3 列卡片效果并实时调试背景色。
 
 如果仓库地址发生变化，修改 `package.json` 中的 `config.rawBaseUrl`，再重新构建面板即可更新全部脚本提供器 URL。
 
